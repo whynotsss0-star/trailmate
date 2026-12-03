@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14251e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TrailMate">
+<link rel="manifest" href="manifest.webmanifest">
+<title>TrailMate — Personal Adventure Companion</title>
+<style>
+:root{--bg:#f3f5f0;--card:#fff;--ink:#17251e;--muted:#718077;--green:#285a43;--lime:#c7e6a2;--line:#e4eae3;--orange:#df8b4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{background:linear-gradient(145deg,#14251e,#315d45);color:white;padding:24px 18px 22px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:1.5px;font-size:13px;color:#d4e8ce}.date{font-size:12px;color:#d1dfd4}
+h1{font-size:27px;line-height:1.12;margin:20px 0 7px}header p{margin:0;color:#d7e4da;font-size:13px}
+.wrap{padding:16px;max-width:760px;margin:auto}.section-title{font-size:17px;font-weight:800;margin:20px 0 11px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 3px 12px #203b2910}
+.metric{font-size:24px;font-weight:850;margin:7px 0 2px}.muted{color:var(--muted);font-size:12px}.tiny{font-size:11px;color:var(--muted)}
+.progress{height:8px;border-radius:20px;background:#e9eee8;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green);border-radius:20px}
+button{border:0;border-radius:12px;background:var(--green);color:white;padding:11px 13px;font-weight:700;font-size:13px;cursor:pointer}
+button.secondary{background:#edf3ed;color:var(--green)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+button:active{transform:scale(.98)}.full{width:100%;margin-top:9px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:transparent;color:#718077;padding:7px 4px;font-size:10px;flex:1}.tabs button.active{color:var(--green);font-weight:900}
+.tabs span{display:block;font-size:19px;margin-bottom:2px}
+.panel{display:none}.panel.active{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+input,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:white;color:var(--ink);font:inherit;margin:5px 0 10px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.check input{width:19px;height:19px;margin:1px 0;accent-color:var(--green)}
+.pill{display:inline-block;background:#edf4e9;color:#315d45;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:700}
+.exercise{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.exicon{height:68px;border-radius:14px;background:#eaf1e8;display:grid;place-items:center;font-size:27px}
+h2{font-size:20px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 5px}
+.note{background:#fff5e9;border:1px solid #f4dfc8;padding:12px;border-radius:14px;font-size:12px;line-height:1.5}
+.hero-stat{display:flex;align-items:end;justify-content:space-between}
+.smallbtn{padding:7px 10px;font-size:11px}
+footer{text-align:center;color:#87938b;font-size:10px;padding:25px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">⛰ TRAILMATE</div><div class="date" id="today"></div></div>
+ <h1>Bangun kuat.<br>Jelajahi lebih jauh.</h1>
+ <p>Personal adventure companion · Program 12 minggu</p>
+</header>
+<main class="wrap">
+<section id="home" class="panel active">
+ <div class="section-title">Ringkasan hari ini</div>
+ <div class="grid">
+  <div class="card"><div class="muted">Air putih</div><div class="metric"><span id="waterCount">0</span><small style="font-size:13px"> / 8 gelas</small></div><div class="progress"><span id="waterBar" style="width:0%"></span></div><button class="smallbtn" onclick="addWater()">+ 1 gelas</button> <button class="smallbtn secondary" onclick="resetWater()">Reset</button></div>
+  <div class="card"><div class="muted">Protein hari ini</div><div class="metric"><span id="proteinCount">0</span><small style="font-size:13px"> / 90 g</small></div><div class="progress"><span id="proteinBar" style="width:0%"></span></div><button class="smallbtn" onclick="addProtein()">+ 10 g</button> <button class="smallbtn secondary" onclick="resetProtein()">Reset</button></div>
+  <div class="card"><div class="muted">Latihan hari ini</div><div class="metric" id="todayWorkout">—</div><div class="tiny" id="workoutHint">Konsisten, bukan terburu-buru.</div><button class="full secondary" onclick="showTab('training')">Lihat latihan</button></div>
+  <div class="card"><div class="muted">Berat badan</div><div class="metric"><span id="weightNow">50.0</span><small style="font-size:13px"> kg</small></div><div class="tiny">Catat secara berkala</div><button class="full secondary" onclick="logWeight()">Catat berat</button></div>
+ </div>
+ <div class="section-title">Checklist ibadah</div>
+ <div class="card" id="prayerList"></div>
+ <div class="section-title">Rutinitas hari ini</div>
+ <div class="card">
+  <label class="check"><input type="checkbox" data-task="meal" onchange="saveTask(this)"> <span><b>Makan cukup hari ini</b><div class="tiny">3 makan utama + 1–2 camilan</div></span></label>
+  <label class="check"><input type="checkbox" data-task="sleep" onchange="saveTask(this)"> <span><b>Persiapan tidur</b><div class="tiny">Target tidur 7–9 jam</div></span></label>
+  <label class="check"><input type="checkbox" data-task="mobility" onchange="saveTask(this)"> <span><b>Pemulihan / peregangan</b><div class="tiny">Sesuai kebutuhan tubuh</div></span></label>
+ </div>
+ <div class="section-title">Catatan penting</div><div class="note">Angka air 8 gelas dan protein 90 g adalah target awal, bukan aturan medis. Sesuaikan cairan dengan cuaca, keringat, makanan, dan kondisi tubuh. Jangan memaksakan latihan saat sakit atau nyeri tajam.</div>
+</section>
+
+<section id="training" class="panel">
+ <h2>Program latihan 12 minggu</h2><div class="muted">Jadwal dasar yang kamu berikan. Tekan selesai setelah latihan.</div>
+ <div class="card" style="margin-top:12px">
+  <div class="row"><b>Progres program</b><span class="pill" id="weekPill">Minggu 1–2</span></div>
+  <div class="progress"><span id="weekBar" style="width:8%"></span></div>
+  <div class="row"><button class="secondary" onclick="changeWeek(-1)">− Minggu</button><b id="weekNum">Minggu 1</b><button class="secondary" onclick="changeWeek(1)">+ Minggu</button></div>
+  <p class="tiny">Jangan naikkan jarak hanya karena kalender. Ulangi minggu sebelumnya bila belum pulih.</p>
+ </div>
+ <div id="schedule" style="margin-top:12px"></div>
+ <div class="section-title">Panduan teknik gerakan</div>
+ <div id="exerciseList" class="card"></div>
+ <div class="note" style="margin-top:12px"><b>Aturan aman:</b> mulai dengan pemanasan 5–10 menit, gerak terkontrol, bernapas normal, dan hentikan bila muncul nyeri tajam, pusing, atau sesak yang tidak wajar. Sisakan 1–3 repetisi sebelum benar-benar gagal.</div>
+</section>
+
+<section id="food" class="panel">
+ <h2>Nutrisi & berat badan</h2><p class="muted">Fokus: cukup energi untuk lari sekaligus membangun otot.</p>
+ <div class="grid">
+  <div class="card"><div class="muted">Target protein</div><div class="metric">80–100 g</div><div class="tiny">Per hari sebagai target awal</div></div>
+  <div class="card"><div class="muted">Target kenaikan</div><div class="metric">0,1–0,25</div><div class="tiny">kg per minggu, bertahap</div></div>
+ </div>
+ <div class="section-title">Catat makanan</div><div class="card">
+  <label class="muted">Makanan / minuman</label><input id="foodName" placeholder="Contoh: 2 telur + nasi">
+  <label class="muted">Perkiraan protein (gram)</label><input id="foodProtein" type="number" min="0" placeholder="Contoh: 13">
+  <button class="full" onclick="addFood()">Simpan makanan</button><div id="foodLog" style="margin-top:10px"></div>
+ </div>
+ <div class="section-title">Pilihan hemat</div><div class="card">
+  <div class="item"><b>Protein:</b> telur, tempe, tahu, ikan, ayam, susu</div>
+  <div class="item"><b>Karbohidrat:</b> nasi, kentang, ubi, oatmeal, roti</div>
+  <div class="item"><b>Tambahan energi:</b> kacang, alpukat, pisang</div>
+  <div class="item"><b>Setelah latihan:</b> makan utama berisi karbohidrat + protein</div>
+ </div>
+ <div class="section-title">Catat berat badan</div><div class="card"><div class="row"><input id="weightInput" type="number" step=".1" placeholder="Berat kg"><button onclick="saveWeight()">Simpan</button></div><div id="weightLog" class="tiny"></div></div>
+</section>
+
+<section id="adventure" class="panel">
+ <h2>Mountain adventure</h2><p class="muted">Persiapan sederhana untuk hiking dan trail running.</p>
+ <div class="card"><b>Checklist sebelum mendaki</b><div id="hikeList"></div></div>
+ <div class="section-title">Catatan perjalanan</div><div class="card">
+  <label class="muted">Nama gunung / jalur</label><input id="mountainName" placeholder="Contoh: Gunung Ungaran">
+  <label class="muted">Tanggal</label><input id="mountainDate" type="date">
+  <label class="muted">Catatan / jarak / elevasi</label><input id="mountainNote" placeholder="Catatan perjalanan">
+  <button class="full" onclick="saveHike()">Simpan catatan</button><div id="hikeLog" style="margin-top:10px"></div>
+ </div>
+ <div class="section-title">Strava</div><div class="card">
+  <div class="row"><b>Hubungkan aktivitas Strava</b><span class="pill">Panduan</span></div>
+  <p class="muted">Versi ini belum meminta kata sandi atau token Strava. Kamu bisa membuka Strava untuk melihat aktivitas dan menyalin ringkasan lari ke catatan aplikasi.</p>
+  <button class="full" onclick="window.open('https://www.strava.com/athlete/training','_blank')">Buka Strava</button>
+  <p class="tiny">Integrasi otomatis memerlukan aplikasi Strava API, proses OAuth, dan layanan backend yang aman. Jangan memasukkan Client Secret atau access token ke halaman publik.</p>
+ </div>
+</section>
+
+<section id="settings" class="panel">
+ <h2>Pengaturan & pengingat</h2><div class="card">
+  <p class="muted">Atur pengingat melalui aplikasi Pengingat / Kalender bawaan iPhone agar tetap muncul meskipun TrailMate tidak sedang dibuka.</p>
+  <div class="item"><b>06.00</b> — Air putih + persiapan Subuh (sesuaikan waktu salat setempat)</div>
+  <div class="item"><b>12.00</b> — Cek makan siang dan Zuhur</div>
+  <div class="item"><b>15.30</b> — Air putih + persiapan Asar</div>
+  <div class="item"><b>16.30</b> — Camilan ringan / persiapan latihan</div>
+  <div class="item"><b>17.00</b> — Jadwal latihan (jika sesuai kondisi)</div>
+  <div class="item"><b>18.30</b> — Makan setelah latihan</div>
+  <div class="item"><b>21.00</b> — Persiapan tidur</div>
+  <button class="full" onclick="window.open('https://support.apple.com/id-id/guide/iphone/iph88463e18b/ios','_blank')">Cara memakai Pengingat iPhone</button>
+ </div>
+ <div class="section-title">Data aplikasi</div><div class="card">
+  <p class="muted">Data tersimpan di penyimpanan browser pada perangkat ini. Menghapus data Safari dapat menghapus catatan aplikasi.</p>
+  <button class="secondary" onclick="exportData()">Ekspor data JSON</button> <button class="ghost" onclick="if(confirm('Hapus seluruh data lokal TrailMate?')){localStorage.clear();location.reload()}">Hapus data</button>
+ </div>
+ <div class="section-title">Profil awal</div><div class="card"><div class="item">Berat awal: 50 kg · Tinggi: 166 cm</div><div class="item">Lari 5 km: 35–40 menit · Pace: 7–8 min/km</div><div class="item">Target: 10 km nyaman, tubuh lebih kuat, siap trail</div></div>
+</section>
+<footer>TRAILMATE · Bergerak konsisten, nikmati perjalanan.</footer>
+</main>
+<nav class="tabs">
+ <button class="active" onclick="showTab('home',this)"><span>⌂</span>Hari ini</button>
+ <button onclick="showTab('training',this)"><span>🏃</span>Latihan</button>
+ <button onclick="showTab('food',this)"><span>🥗</span>Nutrisi</button>
+ <button onclick="showTab('adventure',this)"><span>⛰</span>Gunung</button>
+ <button onclick="showTab('settings',this)"><span>⚙</span>Atur</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id), get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d)), put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const dayNames=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const plans={1:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 5 km'],2:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 5 km'],3:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 6 km'],4:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 6 km'],5:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 6–7 km'],6:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 6–7 km'],7:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 7–8 km'],8:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 7–8 km'],9:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 8–9 km'],10:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 8–9 km'],11:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 9–10 km'],12:['Istirahat','Strength A · Kaki & core','Easy Run · 3–5 km','Strength B · Tubuh atas','Hill Training · 4–6 repetisi','Recovery & Mobility','Long Run · 9–10 km']};
+let week=get('week',1);
+function showTab(id,btn){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');else [...document.querySelectorAll('.tabs button')].find(x=>x.textContent.includes(id==='home'?'Hari':id==='training'?'Latihan':id==='food'?'Nutrisi':id==='adventure'?'Gunung':'Atur'))?.classList.add('active')}
+function dateKey(){return new Date().toISOString().slice(0,10)}
+function water(){let n=get('water_'+dateKey(),0);$('waterCount').textContent=n;$('waterBar').style.width=Math.min(100,n/8*100)+'%'}
+function addWater(){put('water_'+dateKey(),get('water_'+dateKey(),0)+1);water()}function resetWater(){put('water_'+dateKey(),0);water()}
+function protein(){let n=get('protein_'+dateKey(),0);$('proteinCount').textContent=n;$('proteinBar').style.width=Math.min(100,n/90*100)+'%'}
+function addProtein(){put('protein_'+dateKey(),get('protein_'+dateKey(),0)+10);protein()}function resetProtein(){put('protein_'+dateKey(),0);protein()}
+function addPrayer(){let names=['Subuh','Zuhur','Asar','Magrib','Isya'];$('prayerList').innerHTML=names.map(n=>`<label class="check"><input type="checkbox" ${get('prayer_'+dateKey(),[]).includes(n)?'checked':''} onchange="togglePrayer('${n}',this.checked)"><span><b>${n}</b></span></label>`).join('')}
+function togglePrayer(n,on){let a=get('prayer_'+dateKey(),[]);put('prayer_'+dateKey(),on?[...new Set([...a,n])]:a.filter(x=>x!==n))}
+function saveTask(el){let a=get('tasks_'+dateKey(),{});a[el.dataset.task]=el.checked;put('tasks_'+dateKey(),a)}
+function renderSchedule(){let d=new Date().getDay(),p=plans[week];$('todayWorkout').textContent=p[d].split(' · ')[0];$('workoutHint').textContent=p[d];$('weekNum').textContent='Minggu '+week;$('weekPill').textContent=week<=4?'Adaptasi':week<=8?'Pengembangan':'Ketahanan';$('weekBar').style.width=(week/12*100)+'%';$('schedule').innerHTML=dayNames.map((day,i)=>`<div class="card item" style="margin-bottom:8px"><div class="row"><div><b>${day}</b><div class="muted">${p[i]}</div></div><button class="smallbtn ${get('done_'+week+'_'+i,false)?'secondary':''}" onclick="doneDay(${i})">${get('done_'+week+'_'+i,false)?'Selesai ✓':'Tandai selesai'}</button></div></div>`).join('')}
+function changeWeek(n){week=Math.max(1,Math.min(12,week+n));put('week',week);renderSchedule()}
+function doneDay(i){put('done_'+week+'_'+i,!get('done_'+week+'_'+i,false));renderSchedule()}
+const exercises=[
+['🦵','Squat','Kaki','Kaki selebar bahu, dada terbuka. Dorong pinggul ke belakang dan tekuk lutut searah jari kaki. Turun sesuai kontrol, lalu dorong lantai untuk berdiri.','Jangan biarkan lutut ambruk ke dalam atau tumit terangkat.'],
+['↘️','Reverse Lunge','Kaki','Langkahkan satu kaki ke belakang, turunkan kedua lutut dengan badan tegak. Dorong melalui kaki depan untuk kembali. Ganti sisi.','Jaga lutut depan searah jari kaki dan langkah cukup stabil.'],
+['🌉','Glute Bridge','Pinggul','Telentang, lutut ditekuk. Kencangkan perut, tekan tumit dan angkat pinggul sampai badan membentuk garis bahu-pinggul-lutut.','Jangan melengkungkan pinggang berlebihan.'],
+['🦶','Calf Raises','Betis','Berdiri tegak, naikkan tumit perlahan, tahan sebentar, lalu turunkan terkontrol. Pegang dinding bila perlu.','Jangan memantul atau terburu-buru.'],
+['🧱','Wall Sit','Paha','Sandarkan punggung ke dinding, geser turun seperti duduk. Tahan posisi nyaman, lutut mengikuti arah jari kaki.','Tidak perlu memaksa sudut 90 derajat jika belum kuat.'],
+['〰️','Plank','Core','Siku di bawah bahu, kaki lurus. Kencangkan perut dan bokong; jaga kepala sampai tumit satu garis. Bernapas normal.','Jangan biarkan pinggang turun atau bokong terlalu tinggi.'],
+['💪','Push-up','Dada & trisep','Telapak tangan sedikit lebih lebar dari bahu, tubuh lurus dari kepala sampai tumit. Kencangkan perut, turunkan dada terkontrol, siku membentuk sudut sekitar 30–45° dari badan, lalu dorong naik.','Jangan pinggang melendut, kepala mendongak, atau siku melebar 90°. Mulai dari push-up dinding atau lutut bila belum mampu.'],
+['🏔️','Pike Push-up','Bahu','Mulai posisi seperti huruf V terbalik, pinggul tinggi. Tekuk siku dan turunkan kepala ke arah lantai di antara tangan, lalu dorong kembali.','Jangan memaksa rentang gerak atau menahan napas.'],
+['🦸','Superman','Punggung','Tengkurap, kencangkan perut. Angkat lengan dan kaki sedikit dari lantai, tahan singkat, lalu turunkan.','Angkat rendah saja; hindari memaksa pinggang melengkung.'],
+['🐦','Bird Dog','Stabilitas core','Posisi merangkak. Luruskan lengan kanan dan kaki kiri, tahan tanpa memutar pinggul. Kembali dan ganti sisi.','Jaga punggung netral dan gerak perlahan.'],
+['↔️','Side Plank','Core samping','Siku tepat di bawah bahu, angkat pinggul hingga tubuh lurus menyamping. Bisa mulai dengan lutut menempel lantai.','Jangan biarkan pinggul jatuh atau bahu terangkat ke telinga.']
+];
+$('exerciseList').innerHTML=exercises.map(e=>`<div class="exercise"><div class="exicon">${e[0]}</div><div><h3>${e[1]}</h3><div class="tiny">${e[2]}</div><details style="margin-top:6px"><summary style="color:#285a43;font-size:12px;font-weight:700">Lihat teknik & kesalahan umum</summary><p class="muted">${e[3]}</p><p class="tiny"><b>Hindari:</b> ${e[4]}</p></details></div></div>`).join('');
+function addFood(){let name=$('foodName').value.trim(),g=Number($('foodProtein').value);if(!name||!g)return;let a=get('foods_'+dateKey(),[]);a.push({name,g});put('foods_'+dateKey(),a);put('protein_'+dateKey(),get('protein_'+dateKey(),0)+g);$('foodName').value='';$('foodProtein').value='';renderFood();protein()}
+function renderFood(){let a=get('foods_'+dateKey(),[]);$('foodLog').innerHTML=a.length?a.map(x=>`<div class="item row"><span>${x.name}</span><b>${x.g} g</b></div>`).join(''):'<p class="tiny">Belum ada makanan dicatat hari ini.</p>'}
+function logWeight(){$('weightInput').value=get('weight',50);showTab('food')}
+function saveWeight(){let v=Number($('weightInput').value);if(v<30||v>200)return alert('Periksa kembali angka berat badan.');put('weight',v);$('weightNow').textContent=v;let a=get('weights',[]);a.push({date:dateKey(),v});put('weights',a);renderWeights()}
+function renderWeights(){$('weightNow').textContent=get('weight',50).toFixed(1);$('weightLog').textContent=get('weights',[]).slice(-5).map(x=>x.date+': '+x.v+' kg').join(' · ')||'Belum ada riwayat.'}
+function saveHike(){let name=$('mountainName').value.trim();if(!name)return;let a=get('hikes',[]);a.push({name,date:$('mountainDate').value,note:$('mountainNote').value});put('hikes',a);renderHikes();$('mountainName').value='';$('mountainNote').value=''}
+function renderHikes(){$('hikeLog').innerHTML=get('hikes',[]).map(x=>`<div class="item"><b>${x.name}</b><div class="tiny">${x.date||''} · ${x.note||''}</div></div>`).join('')||'<p class="tiny">Belum ada catatan pendakian.</p>'}
+let hikeItems=['Cek prakiraan cuaca dan kondisi jalur','Beri tahu orang tepercaya tentang rencana dan estimasi pulang','Bawa air dan makanan/camilan ekstra','Bawa P3K pribadi, obat pribadi, dan peluit','Bawa jas hujan/lapisan hangat dan pakaian cadangan','Bawa peta offline, baterai penuh, dan power bank','Gunakan sepatu yang sesuai dan cek kondisi sol','Jangan mendaki sendirian di jalur berisiko; ikuti aturan setempat'];
+$('hikeList').innerHTML=hikeItems.map((x,i)=>`<label class="check"><input type="checkbox" onchange="let a=get('hikecheck',{});a[${i}]=this.checked;put('hikecheck',a)"><span>${x}</span></label>`).join('');
+function exportData(){let blob=new Blob([JSON.stringify(localStorage,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trailmate-backup.json';a.click();URL.revokeObjectURL(a.href)}
+$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'});
+water();protein();addPrayer();renderSchedule();renderFood();renderWeights();renderHikes();
+document.querySelectorAll('[data-task]').forEach(el=>el.checked=get('tasks_'+dateKey(),{})[el.dataset.task]||false);
+document.querySelectorAll('#hikeList input').forEach((el,i)=>el.checked=get('hikecheck',{})[i]||false);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "TrailMate — Personal Adventure Companion",
+  "short_name": "TrailMate",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f0",
+  "theme_color": "#14251e",
+  "description": "Pengingat olahraga, nutrisi, hidrasi, ibadah, dan petualangan trail running.",
+  "icons": []
+}
